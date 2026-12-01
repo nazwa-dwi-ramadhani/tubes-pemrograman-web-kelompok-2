@@ -1,0 +1,66 @@
+/* Mindora: tema ungu di atas Bootstrap 5.3 */
+:root{
+  --accent:#6d3fc9;--accent-dark:#5a32a8;--accent-soft:#efe9fb;
+  --bs-primary-rgb:109,63,201;
+  --bs-link-color-rgb:109,63,201;--bs-link-hover-color-rgb:90,50,168;
+  --bs-tertiary-bg-rgb:248,249,250;            /* latar halaman #F8F9FA, kartu tetap putih */
+  --shadow:0 1px 3px rgba(31,24,64,.08),0 6px 16px rgba(31,24,64,.05);
+}
+[data-bs-theme=dark]{
+  --accent:#8b63e6;--accent-dark:#a98df0;--accent-soft:#2c2347;
+  --bs-primary-rgb:176,150,240;
+  --bs-link-color-rgb:176,150,240;--bs-link-hover-color-rgb:205,190,248;
+  --bs-body-bg:#1d1a2d;--bs-body-bg-rgb:29,26,45;
+  --bs-tertiary-bg-rgb:20,17,31;
+  --shadow:0 1px 3px rgba(0,0,0,.45);
+}
+
+/* Kontainer tengah, tidak melebar penuh */
+.container{max-width:1140px}
+body{line-height:1.6}
+.navbar{box-shadow:0 1px 0 var(--bs-border-color)}
+.navbar-brand{color:rgb(var(--bs-primary-rgb))!important;font-weight:800;letter-spacing:-.02em}
+
+/* Tombol */
+.btn{border-radius:10px;font-weight:600}
+.btn-primary{
+  --bs-btn-color:#fff;--bs-btn-bg:var(--accent);--bs-btn-border-color:var(--accent);
+  --bs-btn-hover-color:#fff;--bs-btn-hover-bg:var(--accent-dark);--bs-btn-hover-border-color:var(--accent-dark);
+  --bs-btn-active-color:#fff;--bs-btn-active-bg:var(--accent-dark);--bs-btn-active-border-color:var(--accent-dark);
+}
+.btn-outline-primary{
+  --bs-btn-color:rgb(var(--bs-primary-rgb));--bs-btn-border-color:var(--accent);
+  --bs-btn-hover-color:#fff;--bs-btn-hover-bg:var(--accent);--bs-btn-hover-border-color:var(--accent);
+  --bs-btn-active-color:#fff;--bs-btn-active-bg:var(--accent);--bs-btn-active-border-color:var(--accent);
+}
+.btn-check:checked+.btn-outline-primary{color:#fff;background:var(--accent);border-color:var(--accent)}
+.badge.text-bg-primary{background-color:var(--accent)!important;color:#fff!important}
+
+/* Tombol aksi kartu: Ubah biru muda, Hapus merah lembut */
+.btn-soft{background:#e8f0fe;color:#1a56db;border:0}
+.btn-soft:hover{background:#1a56db;color:#fff}
+.btn-soft-danger{background:#fdecec;color:#c0392b;border:0}
+.btn-soft-danger:hover{background:#c0392b;color:#fff}
+[data-bs-theme=dark] .btn-soft{background:#1f2c4a;color:#8fb4ff}
+[data-bs-theme=dark] .btn-soft:hover{background:#8fb4ff;color:#12141f}
+[data-bs-theme=dark] .btn-soft-danger{background:#3a1f26;color:#ff9a9a}
+[data-bs-theme=dark] .btn-soft-danger:hover{background:#ff9a9a;color:#2a1015}
+
+/* Menu: pil lembut untuk yang aktif */
+.nav-tabs{border-bottom:0;gap:.25rem}
+.nav-tabs .nav-link{border:0;border-radius:99px;color:var(--bs-secondary-color);font-weight:600;padding:.5rem 1rem}
+.nav-tabs .nav-link:hover{color:var(--bs-body-color);background:var(--bs-secondary-bg)}
+.nav-tabs .nav-link.active{background:var(--accent-soft);color:rgb(var(--bs-primary-rgb))}
+
+/* Kartu: sudut membulat + bayangan halus, tanpa garis tepi tegas */
+.card{border:0;border-radius:12px;box-shadow:var(--shadow)}
+.card-title{font-size:1.1rem;font-weight:700;line-height:1.3;margin-bottom:.25rem}
+.meta{font-size:.85rem}
+.mapel{display:inline-block;padding:.2rem .7rem;border-radius:99px;font-size:.8rem;font-weight:600;
+  background:hsl(var(--h) 70% 92%);color:hsl(var(--h) 55% 28%)}
+[data-bs-theme=dark] .mapel{background:hsl(var(--h) 35% 22%);color:hsl(var(--h) 75% 85%)}
+summary{cursor:pointer}
+
+/* Form */
+.form-control,.form-select{border-radius:10px}
+.form-control:focus,.form-select:focus{border-color:var(--accent);box-shadow:0 0 0 .2rem rgba(109,63,201,.2)}
