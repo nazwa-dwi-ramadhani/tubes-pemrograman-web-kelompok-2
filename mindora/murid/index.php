@@ -122,7 +122,7 @@
         <ul class="nav nav-tabs">
           <li class="nav-item"><a class="nav-link active" href="index.php">Beranda</a></li>
           <li class="nav-item"><a class="nav-link" href="murid-profil.php">Profil</a></li>
-          <li class="nav-item"><a class="nav-link" href="murid-materi.php">Materi </a></li>
+          <li class="nav-item"><a class="nav-link" href="murid-materi.php">Materi &amp; Diskusi</a></li>
           <li class="nav-item"><a class="nav-link" href="murid-kuis.php">Kuis</a></li>
         </ul>
       </div>
