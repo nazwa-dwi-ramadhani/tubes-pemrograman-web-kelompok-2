@@ -1,3 +1,37 @@
+<?php
+
+	require_once("includes/koneksi.php");
+
+	if (isset($_POST['btnlogin'])) {
+		$email_login = $_POST['email'];
+		$pass_login = $_POST['password'];
+
+		$sql = "SELECT * FROM akun WHERE email = '$email_login' AND password = '$pass_login'";
+		$query = mysqli_query($koneksi, $sql);
+
+		if (!$query) {
+			die("Query gagal".mysqli_error($koneksi));
+		}
+
+		while ($row = mysqli_fetch_array($query)){
+			$email = $row['email'];
+			$pass = $row['password'];
+			$nama = $row['name'];
+			$status = $row['status'];
+		}
+
+		if($email_login == $email && $pass_login == $pass){
+			header("Location:admin/index.php");
+			$_SESSION['email'] = $email;
+			$_SESSION['nama'] = $nama;
+			$_SESSION['status'] = $status;
+		} else {
+			echo "Email atau Password Salah!";
+		}
+	}
+
+?>
+
 <!doctype html>
 <html lang="id">
 
@@ -25,14 +59,25 @@
       <div class="card-body p-4">
         <h2 class="h3 fw-bold justify-align-items align-items-center">Masuk</h2>
         <p class="text-body-secondary">Masuk untuk melihat materi pelajaran.</p>
-        <!-- BACKEND: samakan action dengan route login. Setelah login, backend yang mengarahkan ke dashboard sesuai role. -->
         
         <form action="murid/murid-materi.html" method="post" class="vstack gap-3">
-          <div><label class="form-label" for="l-email">Email</label><input class="form-control" id="l-email"
-              name="email" type="email" required autocomplete="email"></div>
-          <div><label class="form-label" for="l-pw">Kata sandi</label><input class="form-control" id="l-pw"
-              name="password" type="password" required minlength="6" autocomplete="current-password"></div>
-          <button class="btn btn-primary" type="submit">Masuk</button>
+          <div>
+            <label class="form-label" for="l-email">Email</label>
+            <input class="form-control" id="l-email" name="email" type="email" required autocomplete="email">
+            <div class="invalid-feedback">
+							Email tidak valid
+						</div>
+          </div>
+          
+          <div>
+            <label class="form-label" for="l-pw">Kata sandi</label>
+            <input class="form-control" id="l-pw" name="password" type="password" required minlength="6" autocomplete="current-password">
+            <div class="invalid-feedback">
+              Kata sandi wajib diisi
+						</div>
+          </div>
+          
+          <button class="btn btn-primary" type="submit" name="btnLogin">Masuk</button>
         </form>
         
         <a class="btn btn-link p-0 mt-3" href="register.html">Belum punya akun? Daftar</a>
