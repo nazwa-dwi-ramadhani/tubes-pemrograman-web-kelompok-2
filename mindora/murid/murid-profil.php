@@ -3,17 +3,21 @@
     require_once("../includes/fungsi.php");
 
     // halaman ini hanya untuk siswa yang sudah login
-    if (empty($_SESSION['role']) || $_SESSION['role'] != 'siswa') {
+    if (empty($_SESSION['role']) || $_SESSION['role'] != 'siswa' || empty($_SESSION['id_akun'])) {
         header("Location:../login.php");
         exit();
     }
 
-    $id_siswa = $_SESSION['id_akun'];
+    $id_siswa = (int) $_SESSION['id_akun'];
 
     // ubah nama / kata sandi
     list($pesan, $tipe) = proses_profil($koneksi);
 
     $akun = ambil_akun($koneksi, $id_siswa);
+    if (!$akun) {
+        header("Location:../logout.php");
+        exit();
+    }
 
     // ringkasan nilai
     $jlh_kuis = hitung($koneksi, "SELECT COUNT(*) AS jumlah FROM percobaan_kuis WHERE id_siswa = $id_siswa AND waktu_selesai IS NOT NULL");
@@ -81,7 +85,7 @@
             </div>
             <table class="table table-borderless mb-3">
               <tr><td class="text-body-secondary">Email</td><td><?php echo h($akun['email']); ?></td></tr>
-              <tr><td class="text-body-secondary">NIS</td><td><?php echo h($akun['nomor_induk']); ?></td></tr>
+              <tr><td class="text-body-secondary">NIS</td><td><?php echo !empty($akun['nomor_induk']) ? h($akun['nomor_induk']) : "-"; ?></td></tr>
               <tr><td class="text-body-secondary">Kelas</td><td><?php echo $akun['nama_kelas'] ? h($akun['nama_kelas']) : "Belum diatur"; ?></td></tr>
               <tr><td class="text-body-secondary">Bergabung</td><td><?php echo date("d-m-Y", strtotime($akun['created_at'])); ?></td></tr>
             </table>
@@ -95,6 +99,51 @@
 
       <div class="col-lg-7 vstack gap-3">
         <?php include("../includes/form-profil.php"); ?>
+      </div>
+    </div>
+
+    <!-- Riwayat Nilai Kuis -->
+    <div class="card mt-4">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h3 class="h5 fw-bold m-0">Riwayat Nilai Kuis</h3>
+          <a class="btn btn-sm btn-soft" href="murid-kuis.php">Lihat semua kuis</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Kuis</th>
+                <th>Mata Pelajaran</th>
+                <th>Skor</th>
+                <th>Selesai</th>
+                <th class="text-end">Nilai</th>
+              </tr>
+            </thead>
+            <tbody>
+              <?php
+                if (!$riwayat || mysqli_num_rows($riwayat) == 0) {
+                  echo "<tr><td colspan='5' class='text-center text-body-secondary py-3'>Belum ada kuis yang diselesaikan.</td></tr>";
+                } else {
+                  foreach ($riwayat as $r) {
+                    $benar = (int) $r['jumlah_benar'];
+                    $soal = (int) $r['jumlah_soal'];
+                    $selesai = !empty($r['waktu_selesai']) ? date("d-m-Y", strtotime($r['waktu_selesai'])) : "-";
+                    $nilai = number_format((float) $r['nilai'], 2);
+
+                    echo "<tr>";
+                    echo "<td>" . h($r['judul']) . "</td>";
+                    echo "<td><span class='mapel align-self-start' style='--h:" . h(warna_mapel($r['nama_mapel'])) . "'>" . h($r['nama_mapel']) . "</span></td>";
+                    echo "<td class='text-body-secondary small'>$benar dari $soal benar</td>";
+                    echo "<td class='text-body-secondary small'>" . h($selesai) . "</td>";
+                    echo "<td class='text-end fw-bold text-primary'>" . h($nilai) . "</td>";
+                    echo "</tr>";
+                  }
+                }
+              ?>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>

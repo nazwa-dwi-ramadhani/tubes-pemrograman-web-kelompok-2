@@ -3,14 +3,14 @@
     require_once("../includes/fungsi.php");
 
     // halaman ini hanya untuk siswa yang sudah login
-    if (empty($_SESSION['role']) || $_SESSION['role'] != 'siswa') {
+    if (empty($_SESSION['role']) || $_SESSION['role'] != 'siswa' || empty($_SESSION['id_akun'])) {
         header("Location:../login.php");
         exit();
     }
 
-    $id_siswa = $_SESSION['id_akun'];
+    $id_siswa = (int) $_SESSION['id_akun'];
     $saya = ambil_akun($koneksi, $id_siswa);
-    $id_kelas = (int) $saya['id_kelas'];
+    $id_kelas = (int) ($saya['id_kelas'] ?? 0);
 
     // pesan setelah selesai mengerjakan kuis
     $pesan = "";
@@ -84,13 +84,13 @@
     <?php if ($id_kelas == 0) { ?>
       <p class="alert alert-warning">Kelas Anda belum diatur, jadi kuis belum bisa ditampilkan. Silakan hubungi administrator.</p>
     <?php } else {
-      if (mysqli_num_rows($daftar) == 0) {
+      if (!$daftar || mysqli_num_rows($daftar) == 0) {
         echo "<p class='text-body-secondary'>Belum ada kuis untuk kelas Anda.</p>";
       }
     ?>
 
     <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
-      <?php foreach ($daftar as $data) { ?>
+      <?php if ($daftar) { foreach ($daftar as $data) { ?>
       <div class="col">
         <div class="card h-100">
           <div class="card-body d-flex flex-column">
@@ -111,7 +111,7 @@
           </div>
         </div>
       </div>
-      <?php } ?>
+      <?php } } ?>
     </div>
     <?php } ?>
   </div>

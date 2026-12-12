@@ -3,14 +3,14 @@
     require_once("../includes/fungsi.php");
 
     // halaman ini hanya untuk siswa yang sudah login
-    if (empty($_SESSION['role']) || $_SESSION['role'] != 'siswa') {
+    if (empty($_SESSION['role']) || $_SESSION['role'] != 'siswa' || empty($_SESSION['id_akun'])) {
         header("Location:../login.php");
         exit();
     }
 
-    $id_siswa = $_SESSION['id_akun'];
+    $id_siswa = (int) $_SESSION['id_akun'];
     $saya = ambil_akun($koneksi, $id_siswa);
-    $id_kelas = (int) $saya['id_kelas'];
+    $id_kelas = (int) ($saya['id_kelas'] ?? 0);
     $pesan = "";
 
     $id = 0;
@@ -56,15 +56,17 @@
         $jawab = array();
         if (isset($_POST['jawaban']) && is_array($_POST['jawaban'])) { $jawab = $_POST['jawaban']; }
 
+        $total = count($daftar_soal);
         $lengkap = true;
         foreach ($daftar_soal as $s) {
             if (!isset($jawab[$s['id_soal']])) { $lengkap = false; }
         }
 
-        if (!$lengkap) {
+        if ($total === 0) {
+            $pesan = "Kuis ini belum memiliki soal untuk dikerjakan.";
+        } elseif (!$lengkap) {
             $pesan = "Jawab semua soal dulu sebelum mengirim!";
         } else {
-            $total = count($daftar_soal);
             $benar = 0;
             $rekap = array();     // id_soal, id_opsi, is_benar
 
@@ -208,8 +210,12 @@
       </div>
       <?php } ?>
 
+      <?php if (count($daftar_soal) === 0): ?>
+        <p class="alert alert-warning">Kuis ini belum memiliki soal. Silakan kembali lagi nanti.</p>
+      <?php endif; ?>
+
       <div class="d-flex gap-2">
-        <?php if (!$sudah) { ?>
+        <?php if (!$sudah && count($daftar_soal) > 0) { ?>
           <a class="btn btn-outline-secondary" href="murid-kuis.php">Batal</a>
           <button class="btn btn-primary" type="submit" name="btnKirim">Kirim jawaban</button>
         <?php } else { ?>
