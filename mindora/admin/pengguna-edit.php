@@ -39,7 +39,6 @@
     if (isset($_POST['btnUpdate'])) {
         $nama = trim($_POST['nama']);
         $email = strtolower(trim($_POST['email']));
-        $password = $_POST['password'];            // boleh kosong = tidak diganti
         $role = $_POST['role'];
         $nomor_induk = trim($_POST['nomor_induk']);
         $id_kelas = (int) $_POST['id_kelas'];
@@ -51,10 +50,12 @@
 
         if ($nama == "" || $email == "") {
             $pesan = "Nama dan email wajib diisi!";
+        } elseif (!preg_match("/^[a-zA-Z\s'.-]+$/", $nama)) {
+            $pesan = "Nama lengkap hanya boleh berisi huruf!";
         } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $pesan = "Format email tidak valid!";
-        } elseif ($password != "" && strlen($password) < 6) {
-            $pesan = "Kata sandi baru minimal 6 karakter!";
+        } elseif ($nomor_induk != "" && !preg_match('/^[0-9]+$/', $nomor_induk)) {
+            $pesan = "NIS / NIP hanya boleh berisi angka!";
         } elseif (!in_array($role, array('admin', 'guru', 'siswa'))) {
             $pesan = "Role tidak valid!";
         } elseif ($status_akun != 'aktif' && $status_akun != 'nonaktif') {
@@ -74,16 +75,11 @@
                     $kelas_sql = "NULL";
                 }
 
-                // password hanya diubah kalau kolomnya diisi
-                $set_password = "";
-                if ($password != "") {
-                    $hash = password_hash($password, PASSWORD_DEFAULT);
-                    $set_password = ", password = '$hash'";
-                }
+                $induk_sql = ($nomor_induk != "") ? "'$induk_db'" : "NULL";
 
                 $query = "UPDATE akun SET nama = '$nama_db', email = '$email_db', role = '$role',
-                          status_akun = '$status_akun', nomor_induk = '$induk_db', id_kelas = $kelas_sql
-                          $set_password WHERE id_akun = $id";
+                          status_akun = '$status_akun', nomor_induk = $induk_sql, id_kelas = $kelas_sql
+                          WHERE id_akun = $id";
 
                 if (mysqli_query($koneksi, $query)) {
                     header("Location:pengguna.php?pesan=ubah");
@@ -141,16 +137,9 @@
         <label class="form-label" for="u-nama">Nama lengkap</label>
         <input class="form-control" id="u-nama" name="nama" required maxlength="100" value="<?php echo h($nama); ?>">
       </div>
-      <div class="row g-3">
-        <div class="col-sm-6">
-          <label class="form-label" for="u-email">Email</label>
-          <input class="form-control" id="u-email" name="email" type="email" required maxlength="150" value="<?php echo h($email); ?>">
-        </div>
-        <div class="col-sm-6">
-          <label class="form-label" for="u-pw">Kata sandi baru</label>
-          <input class="form-control" id="u-pw" name="password" type="password" minlength="6" autocomplete="new-password" placeholder="Kosongkan jika tidak diubah">
-          <div class="form-text">Dipakai juga untuk mereset kata sandi pengguna yang lupa.</div>
-        </div>
+      <div>
+        <label class="form-label" for="u-email">Email</label>
+        <input class="form-control" id="u-email" name="email" type="email" required maxlength="150" value="<?php echo h($email); ?>">
       </div>
       <div class="row g-3">
         <div class="col-sm-6">
