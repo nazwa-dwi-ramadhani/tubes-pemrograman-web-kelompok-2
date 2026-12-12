@@ -3,16 +3,16 @@
     require_once("../includes/fungsi.php");
 
     // halaman ini hanya untuk siswa yang sudah login
-    if (empty($_SESSION['role']) || $_SESSION['role'] != 'siswa') {
+    if (empty($_SESSION['role']) || $_SESSION['role'] != 'siswa' || empty($_SESSION['id_akun'])) {
         header("Location:../login.php");
         exit();
     }
 
     require_once("../includes/filter.php");
 
-    $id_siswa = $_SESSION['id_akun'];
+    $id_siswa = (int) $_SESSION['id_akun'];
     $saya = ambil_akun($koneksi, $id_siswa);
-    $id_kelas = (int) $saya['id_kelas'];
+    $id_kelas = (int) ($saya['id_kelas'] ?? 0);
     $pesan = "";
     $tipe = "success";
 
@@ -70,10 +70,10 @@
         $tipe = "warning";
     }
 
-    $tanya = mysqli_query($koneksi, "SELECT komentar.*, akun.nama FROM komentar
+    $tanya = mysqli_query($koneksi, "SELECT komentar.*, akun.nama, akun.role FROM komentar
                                      JOIN akun ON akun.id_akun = komentar.id_akun
                                      WHERE komentar.id_materi = $id AND komentar.id_induk IS NULL AND komentar.status = 'tampil'
-                                     ORDER BY komentar.id_komentar DESC");
+                                     ORDER BY komentar.id_komentar ASC");
 ?>
 <!doctype html>
 <html lang="id">
@@ -134,13 +134,13 @@
       <div class="card card-body">
         <div>
           <b><?php echo h($t['nama']); ?></b>
-          <?php if ($t['id_akun'] == $id_siswa) { echo "<span class='text-body-secondary small'>(Anda)</span>"; } ?>
+          <?php if ((int)$t['id_akun'] === $id_siswa) { echo "<span class='text-body-secondary small'>(Anda)</span>"; } elseif ($t['role'] === 'guru') { echo "<span class='badge text-bg-primary'>Guru</span>"; } ?>
           <span class="text-body-secondary small"> &middot; <?php echo tampil_waktu($t['created_at']); ?></span>
           <div class="mt-1"><?php echo nl2br(h($t['isi'])); ?></div>
         </div>
 
         <?php
-          $balasan = mysqli_query($koneksi, "SELECT komentar.*, akun.nama FROM komentar
+          $balasan = mysqli_query($koneksi, "SELECT komentar.*, akun.nama, akun.role FROM komentar
                                              JOIN akun ON akun.id_akun = komentar.id_akun
                                              WHERE komentar.id_induk = $t[id_komentar] AND komentar.status = 'tampil'
                                              ORDER BY komentar.id_komentar");
@@ -148,7 +148,11 @@
         ?>
         <div class="border-start border-3 border-primary ps-3 mt-3">
           <b><?php echo h($b['nama']); ?></b>
-          <span class="badge text-bg-primary">Guru</span>
+          <?php if ($b['role'] === 'guru'): ?>
+            <span class="badge text-bg-primary">Guru</span>
+          <?php elseif ($b['role'] === 'admin'): ?>
+            <span class="badge text-bg-secondary">Admin</span>
+          <?php endif; ?>
           <span class="text-body-secondary small"> &middot; <?php echo tampil_waktu($b['created_at']); ?></span>
           <div class="mt-1"><?php echo nl2br(h($b['isi'])); ?></div>
         </div>
@@ -157,7 +161,7 @@
       <?php } ?>
     </div>
 
-    <a class="btn btn-outline-secondary mt-3" href="index.php">Kembali</a>
+    <a class="btn btn-outline-secondary mt-3" href="murid-materi.php?id=<?php echo $id; ?>">Kembali ke materi</a>
   </div>
   <?php include("../includes/footer.php"); ?>
 </body>
