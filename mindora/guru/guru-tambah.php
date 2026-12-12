@@ -103,7 +103,7 @@
             }
 
             if (mysqli_query($koneksi, $query)) {
-                header("Location:index.php?pesan=simpan");
+                header("Location:guru-tambah.php?pesan=simpan");
                 exit();
             } else {
                 $pesan = "Terjadi Kesalahan: " . mysqli_error($koneksi);

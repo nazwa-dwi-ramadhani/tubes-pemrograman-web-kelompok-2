@@ -1,0 +1,7 @@
+role admin
+email : admin@mindora.id
+pass : mindora123
+
+pass berlaku untuk semua user
+
+untuk import database, file sql nya ada di mindora/database/
