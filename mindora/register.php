@@ -8,22 +8,31 @@
 	$jumlah_kelas = mysqli_num_rows($daftar_kelas);
 
 	if (isset($_POST['btnDaftar'])) {
-		$nama = mysqli_real_escape_string($koneksi, $_POST['nama']);
-		$email = mysqli_real_escape_string($koneksi, $_POST['email']);
+		$nama_mentah = trim($_POST['nama']);
+		$nama = mysqli_real_escape_string($koneksi, $nama_mentah);
+		$email = mysqli_real_escape_string($koneksi, trim($_POST['email']));
 		$password = $_POST['password'];
 		$role = 'siswa';    // pendaftaran mandiri khusus siswa, akun guru dibuat oleh admin
-		$nomor_induk = mysqli_real_escape_string($koneksi, $_POST['nomor_induk']);
+		$nomor_induk = mysqli_real_escape_string($koneksi, trim($_POST['nomor_induk']));
 		$id_kelas = (int) $_POST['id_kelas'];
 
-		// validasi sederhana
-		if (trim($nama) == "") {
+		// validasi lengkap
+		if ($nama_mentah == "") {
 			$pesan = "Nama wajib diisi!";
-		} elseif (trim($nomor_induk) == "") {
+		} elseif (!preg_match("/^[a-zA-Z\s'.-]+$/", $nama_mentah)) {
+			$pesan = "Nama lengkap hanya boleh berisi huruf!";
+		} elseif (trim($_POST['nomor_induk']) == "") {
 			$pesan = "NIS wajib diisi!";
 		} elseif ($jumlah_kelas > 0 && $id_kelas == 0) {
 			$pesan = "Pilih kelas Anda!";
-		} elseif (strlen($password) < 6) {
-			$pesan = "Kata sandi minimal 6 karakter!";
+		} elseif (strlen($password) < 8) {
+			$pesan = "Kata sandi minimal 8 karakter!";
+		} elseif (
+			!preg_match('/[a-zA-Z]/', $password) ||
+			!preg_match('/[0-9]/', $password) ||
+			!preg_match('/[^a-zA-Z0-9]/', $password)
+		) {
+			$pesan = "Kata sandi wajib kombinasi huruf, angka, dan karakter spesial!";
 		} else {
 			// cek apakah email sudah dipakai
 			$cek = mysqli_query($koneksi, "SELECT id_akun FROM akun WHERE email = '$email'");
@@ -88,19 +97,19 @@
           <div class="row">
             <div class="col-sm-12">
               <label class="form-label" for="r-nama">Nama lengkap</label>
-              <input class="form-control" id="r-nama" name="nama" required autocomplete="name">
+              <input class="form-control" id="r-nama" name="nama" required autocomplete="name" value="<?= htmlspecialchars($_POST['nama'] ?? '') ?>">
             </div>
           </div>
           
           <div class="row g-3">
             <div class="col-sm-6">
               <label class="form-label" for="r-email">Email</label>
-              <input class="form-control" id="r-email" name="email" type="email" required autocomplete="email">
+              <input class="form-control" id="r-email" name="email" type="email" required autocomplete="email" value="<?= htmlspecialchars($_POST['email'] ?? '') ?>">
             </div>
             
             <div class="col-sm-6">
               <label class="form-label" for="r-pw">Kata sandi</label>
-              <input class="form-control" id="r-pw" name="password" type="password" required minlength="6" autocomplete="new-password">
+              <input class="form-control" id="r-pw" name="password" type="password" required minlength="8" autocomplete="new-password">
             </div>
           </div>
 
@@ -110,8 +119,10 @@
               <select class="form-select" id="r-kelas" name="id_kelas" required>
                 <option value="">Pilih kelas</option>
                 <?php
+                  $kelas_terpilih = (int) ($_POST['id_kelas'] ?? 0);
                   foreach ($daftar_kelas as $k) {
-                    echo "<option value='$k[id_kelas]'>$k[nama_kelas]</option>";
+                    $selected = ($kelas_terpilih === (int) $k['id_kelas']) ? "selected" : "";
+                    echo "<option value='$k[id_kelas]' $selected>$k[nama_kelas]</option>";
                   }
                 ?>
               </select>
@@ -119,7 +130,7 @@
 
             <div class="col-sm-6">
               <label class="form-label" for="r-induk">NIS (Nomor Induk Siswa)</label>
-              <input class="form-control" id="r-induk" name="nomor_induk" maxlength="30" required>
+              <input class="form-control" id="r-induk" name="nomor_induk" maxlength="30" required value="<?= htmlspecialchars($_POST['nomor_induk'] ?? '') ?>">
             </div>
           </div>
 
